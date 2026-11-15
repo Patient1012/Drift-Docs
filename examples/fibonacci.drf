@@ -1,0 +1,20 @@
+// Fibonacci sequence using recursion.
+//
+// This example runs in the reference interpreter. It uses println and a
+// string literal, which the native compiler does not currently support.
+
+i32 fibonacci(i32 n)
+{
+    if (n <= 1)
+    {
+        return n;
+    }
+
+    return fibonacci(n - 1) + fibonacci(n - 2);
+}
+
+void main()
+{
+    i32 index = 10;
+    println("fibonacci(%i) = %i", index, fibonacci(index));
+}

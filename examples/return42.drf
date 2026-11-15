@@ -1,0 +1,10 @@
+// Minimal native-compatible Drift program.
+//
+// The native compiler requires a zero-parameter main and supports a scalar
+// return type. On POSIX systems the returned value becomes the process exit
+// code, truncated to its low eight bits.
+
+i32 main()
+{
+    return 42;
+}

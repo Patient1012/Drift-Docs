@@ -1,0 +1,7 @@
+// Minimal Drift program for the reference interpreter.
+// The interpreter runs a zero-parameter main automatically.
+
+void main()
+{
+    println("Hello, Drift!");
+}
