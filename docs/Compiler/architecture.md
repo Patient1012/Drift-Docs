@@ -113,8 +113,8 @@ The native compiler:
 > should be confirmed against the source and test suite.
 
 The native compiler does not support `println`, strings, arrays, `switch`,
-`for`, global variables, top-level statements, logical `&&`/`||`, explicit
-casts, or a standard library.
+`for`, global variables, top-level statements, logical `&&`/`||`, the planned
+`as` casts, or a standard library.
 
 ## Diagnostics
 

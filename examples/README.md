@@ -21,9 +21,9 @@ support `println` or strings.
 - `fibonacci.drf` is intentionally small; it demonstrates recursion, not an
   efficient algorithm.
 - Examples for planned features such as arrays, structs, hash maps, nullable
-  types, and heap allocation are not provided because those features cannot be
-  run today. Their documentation pages contain clearly marked syntax sketches
-  instead.
+  types, heap allocation, and `as` casts are not provided because those features
+  cannot be run today. Their documentation pages contain clearly marked syntax
+  sketches instead.
 
 ## Related documentation
 

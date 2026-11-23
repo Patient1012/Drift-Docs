@@ -59,7 +59,8 @@ Exponent notation (`1e9`), numeric separators, and type suffixes are
 
 The native compiler adapts numeric literals to the expected floating-point
 type. The interpreter currently performs checked numeric coercion, which is a
-deviation from the intended "zero implicit conversions" rule. See
+deviation from the intended "zero implicit conversions" rule. The planned
+`expression as Type` syntax is not available in either implementation; see
 [type conversions](../LanguageReference/type-conversions.md).
 
 ## Supported operations

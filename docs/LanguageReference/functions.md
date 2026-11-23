@@ -77,8 +77,9 @@ The interpreter binds arguments by name and count but does not yet perform full
 parameter type checking.
 
 > **Verification needed:** The exact set of argument conversions permitted at a
-> call site follows the general conversion rules. The interpreter and native
-> compiler currently differ in how strictly they check them. See
+> call site follows the general conversion rules. The planned `expression as Type`
+> syntax is not implemented in either frontend. The interpreter and native
+> compiler currently differ in how strictly they check argument types. See
 > [type conversions](type-conversions.md).
 
 ## Forward calls and recursion

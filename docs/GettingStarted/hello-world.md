@@ -52,7 +52,7 @@ example uses.
 | `if (x)` where `x` is an integer | Conditions must be `bool` in the current implementations. Use a comparison such as `x != 0`. |
 | `println("value: " + x)` | String concatenation with a number is not an established conversion. Use a format specifier. |
 | `i32 x` without a value | Current parsers require an initializer for scalar declarations. |
-| `f32 y = someI32;` | The language intends no implicit conversions, even though the interpreter currently coerces numeric values in some declarations. See [type conversions](../LanguageReference/type-conversions.md). |
+| `f32 y = someI32;` | The language intends no implicit conversions, even though the interpreter currently coerces numeric values in some declarations. The planned `as` conversion syntax is not implemented; see [type conversions](../LanguageReference/type-conversions.md). |
 
 ## Next steps
 

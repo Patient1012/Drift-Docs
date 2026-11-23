@@ -38,6 +38,16 @@ below is based on the shared Drift lexer.
 | `break` | Loop exit. | Reserved; **Planned** |
 | `return` | Return from a function. | Implemented |
 
+## Conversion operator
+
+| Word | Purpose | Status |
+| --- | --- | --- |
+| `as` | Explicit conversion in the planned `expression as Type` syntax. | Planned; not recognised by the current lexers |
+
+The planned `as` operator follows Rust-style spelling. Neither reference lexer
+reserves it today, so do not rely on it as a keyword in current code. See
+[type conversions](type-conversions.md).
+
 ## Input and output
 
 | Word | Purpose | Status |

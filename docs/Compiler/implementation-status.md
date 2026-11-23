@@ -44,6 +44,7 @@ Status labels:
 | `null` literal | Design note | Unspecified | Unspecified | Not recognised by the lexer; nullable design is incomplete. |
 | Identifiers | Spec v0.1 | Implemented | Implemented | ASCII recommended; Unicode rules Unspecified. |
 | Keywords and reserved words | Spec v0.1 | Implemented | Implemented | Some are reserved but unparsed; see [keywords](../LanguageReference/keywords.md). |
+| `as` (planned cast operator) | Design note | Planned | Planned | Used in the planned `expression as Type` syntax; not reserved by current lexers. |
 
 ## Types
 
@@ -97,7 +98,7 @@ Status labels:
 | Compound assignment (`+=` etc.) | Not documented | Unspecified | Unspecified | Not recognised. |
 | Increment/decrement (`++`, `--`) | Not documented | Unspecified | Unspecified | Not recognised; the draft `for` sketch uses `i++`. |
 | String concatenation with `+` | Not documented | Experimental | Planned | Interpreter supports it; specification does not. |
-| Explicit casts | Spec v0.1 (future) | Planned | Planned | No syntax defined. |
+| Explicit `as` casts (`expression as Type`) | Spec v0.1 (future) + design note | Planned | Planned | Rust-style postfix spelling is planned; conversion rules remain Unspecified. Neither frontend lexes or parses `as`. |
 | Implicit conversion rules | Spec v0.1 | Experimental | Implemented | The native compiler enforces no general conversions but adapts numeric literals; the interpreter coerces some numeric values. Deviation needs verification. |
 
 ## Control flow
@@ -139,7 +140,7 @@ Status labels:
 | Deallocation and ownership | Not documented | Unspecified | Unspecified | No manual or automatic mechanism defined. |
 | Value returns | Spec v0.1 | Implemented | Implemented | Scalar values. |
 | Pointer or aggregate returns | Not documented | Unspecified | Unspecified | No established semantics. |
-| Integer overflow behaviour | Not documented | Unspecified | Unspecified | Interpreter checks conversions; native wraps; language rule missing. |
+| Integer overflow behaviour | Not documented | Unspecified | Unspecified | Interpreter checks numeric coercion on assignment; native wraps; language rule missing. |
 | Division/remainder by zero | Not documented | Unspecified | Unspecified | Interpreter errors; native integer behaviour is undefined and float behaviour is IEEE. |
 
 ## Input, output, and errors

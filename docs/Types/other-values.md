@@ -51,7 +51,9 @@ if (count != 0)
 ```
 
 The specification does not define implicit conversions between integers and
-booleans. Do not assume C-style truthiness.
+booleans. Do not assume C-style truthiness. The planned `as` syntax does not
+define integer/boolean conversions either; see
+[type conversions](../LanguageReference/type-conversions.md).
 
 ## `char`
 

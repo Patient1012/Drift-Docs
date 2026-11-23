@@ -128,6 +128,9 @@ The following C-style operators are **not** part of the documented language:
 - The conditional operator (`?:`).
 - Pointer operators (`&` for address-of, `*` for dereference). See
   [pointers](../Memory/pointers.md).
+- The planned explicit-conversion operator `as` (`expression as Type`). It is
+  not in the precedence table above; see
+  [type conversions](type-conversions.md).
 
 The current lexer recognises `!` for boolean negation and `%` for remainder. It
 does not tokenise `&&`, `||`, or bitwise operators. Do not assume C behaviour.

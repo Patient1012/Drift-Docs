@@ -61,8 +61,8 @@ Assignment is a statement, not an expression, and uses `=`. Assignment to a
 The type of the assigned value must match the variable's declared type under the
 language's strong typing rules. The interpreter currently performs checked
 numeric coercion on assignment, which is an implementation deviation from the
-"zero implicit conversions" principle. See
-[type conversions](type-conversions.md).
+"zero implicit conversions" principle. The planned `expression as Type`
+conversion is not available yet; see [type conversions](type-conversions.md).
 
 ## Mutability
 

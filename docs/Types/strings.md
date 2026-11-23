@@ -105,7 +105,8 @@ The following are **Unspecified** and should not be assumed:
 - Iterating over characters.
 - Unicode normalization or grapheme handling.
 - Mutable string modification.
-- `str`/`str16` conversion.
+- `str`/`str16` conversion; the planned `as` syntax does not define string
+  conversions.
 - Comparing different string types.
 - A standard string library.
 

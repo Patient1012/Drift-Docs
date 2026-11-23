@@ -109,8 +109,11 @@ The reference implementations intentionally differ in some areas:
 | Top-level statements | Supported | Rejected |
 | Strings and `println` | Supported | Unsupported |
 
-These are **implementation behaviours**, not established language semantics. See
-[implementation status](implementation-status.md).
+These are **implementation behaviours**, not established language semantics. The
+"conversion" rows above describe the interpreter's numeric coercion on
+assignment, not the planned `expression as Type` casts, which neither
+implementation supports. See [implementation status](implementation-status.md)
+and [type conversions](../LanguageReference/type-conversions.md).
 
 ## What is not compile-time evaluation
 

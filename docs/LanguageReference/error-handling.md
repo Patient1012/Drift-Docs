@@ -54,7 +54,7 @@ Those features are **Planned** and have no established syntax or semantics.
 | `Expected ';'` | A statement is missing a semicolon. | Add the semicolon. |
 | `if condition must be a boolean` | An integer or other value was used as a condition. | Use a comparison such as `x != 0`. |
 | `Cannot assign to a constant` | Assignment targeted a `const`. | Use a mutable variable or remove the assignment. |
-| `Cannot assign value of type ...` | The value's type does not match the declaration. | Use the correct type or an explicit conversion once it exists. |
+| `Cannot assign value of type ...` | The value's type does not match the declaration. | Use a value of the matching type. The planned `expression as Type` conversion is not available yet; see [type conversions](type-conversions.md). |
 | `Division by zero` | Runtime division or remainder by zero in the interpreter. | Check the divisor before dividing. |
 | `Expected a type` | A declaration omitted its explicit type. | Write the type, such as `i32` or `str`. |
 

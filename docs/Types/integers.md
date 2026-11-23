@@ -98,7 +98,10 @@ Do not rely on either behaviour as a language guarantee. See
 There are no general implicit conversions. Mixing a signed and an unsigned
 integer in an arithmetic or comparison expression is therefore not established.
 Use values of the same type, and avoid assuming that a negative signed value
-becomes a large unsigned value. Explicit conversion syntax is **Planned**.
+becomes a large unsigned value. The planned explicit-conversion syntax is
+`expression as Type` (see
+[type conversions](../LanguageReference/type-conversions.md)), but it is not
+implemented and its conversion rules are **Unspecified**.
 
 ## Related pages
 
