@@ -32,19 +32,24 @@ The reference implementations use diagnostics for:
 Toolchain failures in the native compiler include the relevant command and its
 output instead of inventing a source location.
 
-## Errors are not exceptions in the language
+## Error Handling
 
-There is no `try`, `catch`, `throw`, `panic`, or exception type in the
-established language. The reference implementations use host-language
-exceptions internally to report diagnostics, but that is an implementation
-detail. Do not write Drift code that attempts to catch them.
-
-The specification says future versions may introduce:
-
-- Recoverable errors.
-- User-defined exceptions.
-
-Those features are **Planned** and have no established syntax or semantics.
+Drift has a try catch system which is quite unique, there are no exceptions so you have to crash the program yourself.
+try will literally try to complete a statement, if it fails catch will prevent the program from crashing and do something.
+else will be done if the statement that is tried does not fail.
+```
+bool isInt() {
+  str name = "hello";
+  i32 n = 5;
+  try(name = name + n;) {
+    catch return false;
+    else {
+      return true;
+    }
+  }
+}
+```
+try statements are done at runtime.
 
 ## Common errors
 
