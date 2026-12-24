@@ -9,9 +9,11 @@ void main()
 }
 ```
 
-> **Status:** Implemented in the reference interpreter. The native compiler
-> does not yet support `println`; see
-> [implementation status](../Compiler/implementation-status.md).
+> **Status:** Implemented in the reference interpreter using builtin `println`.
+> The native compiler instead supports `io.println(str)` after
+> `import("std.io");` on Linux x86-64; see
+> [implementation status](../Compiler/implementation-status.md) and
+> [input and output](../LanguageReference/input-output.md).
 
 ## What the example demonstrates
 
@@ -31,13 +33,31 @@ void main()
   [input and output](../LanguageReference/input-output.md). They are output
   formatting, not string interpolation.
 
+## Native compiler equivalent
+
+The native compiler uses an `io` module instead of the interpreter's builtin
+`println`:
+
+```drift
+import("std.io");
+
+void main() {
+    io.println("Hello, Drift!");
+}
+```
+
+`io.println` takes a single `str` and does not accept format specifiers. The
+native `io` runtime component is currently implemented for Linux x86-64; see
+[native compiler runtime](../Compiler/runtime.md).
+
 ## Running a program
 
 This repository contains documentation and examples; it does not bundle a
 compiler. Use a Drift implementation available in your environment. The
 reference interpreter is the most suitable implementation for programs that use
-`println`, strings, or top-level statements. The native compiler supports a
-smaller, function-only subset and produces a native executable.
+`println` with format specifiers, string values, or top-level statements. The
+native compiler supports a smaller, function-based subset plus `std.io` and
+produces a native executable.
 
 Because implementation availability is outside this repository, the examples
 in these pages do not assume a particular command-line invocation. The

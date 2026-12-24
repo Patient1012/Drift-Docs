@@ -16,14 +16,24 @@ Drift provides signed and unsigned integer types at four widths.
 
 ## Unsigned integer types
 
-| Type | Width | Range |
-| --- | ---: | --- |
-| `ui8` | 8 bits | 0 to 255 |
-| `ui16` | 16 bits | 0 to 65,535 |
-| `ui32` | 32 bits | 0 to 4,294,967,295 |
-| `ui64` | 64 bits | 0 to 18,446,744,073,709,551,615 |
+| Type | Width | Range | Status |
+| --- | ---: | --- | --- |
+| `ui8` | 8 bits | 0 to 255 | Implemented |
+| `ui16` | 16 bits | 0 to 65,535 | Implemented |
+| `ui32` | 32 bits | 0 to 4,294,967,295 | Implemented |
+| `ui64` | 64 bits | 0 to 18,446,744,073,709,551,615 | Not in lexer; not implemented |
 
-The unsigned prefix is `ui`, not `u`. `ui32` is a type; `u32` is not.
+The unsigned prefix is `ui`, not `u`. `ui32` is a type; `u32` is not. `ui64` is
+not recognised by the current lexer and is not implemented.
+
+## Signed 64-bit integer
+
+| Type | Width | Range | Status |
+| --- | ---: | --- | --- |
+| `i64` | 64 bits | -9,223,372,036,854,775,808 to 9,223,372,036,854,775,807 | Lexed but not implemented |
+
+`i64` is recognised by the lexer but the parser rejects it with "type 'i64' is
+not supported yet". Do not use `i64` in current code.
 
 ## Declaration
 

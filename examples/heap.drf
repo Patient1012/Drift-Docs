@@ -1,0 +1,18 @@
+// Heap-owned scalar (`!`), `free()`, and `move()`.
+//
+// This example runs in the native compiler. A heap-owned variable owns its
+// allocation and must be freed with `free()` or transferred with `move()`
+// before its scope ends. The compiler enforces this at compile time.
+
+i32 main()
+{
+    i32! p = 42;
+
+    i32 value = p;      /* read the heap-owned value */
+    p = 100;            /* assign through the heap-owned handle */
+
+    i32! q = move(p);   /* transfer ownership to q; p is now moved */
+    free(q);            /* deallocate the heap block */
+
+    return value;
+}

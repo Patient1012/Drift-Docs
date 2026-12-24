@@ -39,7 +39,7 @@ the [implementation status table](docs/Compiler/implementation-status.md).
 | [Control Flow](docs/ControlFlow/) | `if`, `elif`, `else`, `switch`, and loops. |
 | [Data Structures](docs/DataStructures/) | Fixed and dynamic arrays, structs, unions, enums, hash maps, lists, and matrices. |
 | [Memory](docs/Memory/) | Stack and heap concepts, the `!` allocation syntax, and pointers. |
-| [Compiler](docs/Compiler/) | Reference architecture, compile-time versus runtime behaviour, and implementation status. |
+| [Compiler](docs/Compiler/) | Reference architecture, compile-time versus runtime behaviour, the native runtime, and implementation status. |
 | [Examples](examples/) | Runnable examples that use features supported by a reference implementation, with the target noted in each example. |
 
 ## Documentation status

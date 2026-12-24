@@ -1,36 +1,33 @@
 # Heap allocation and the `!` syntax
 
-Drift's design notes use a postfix `!` to mark a value or array as
-heap-allocated. The feature is not part of the version 0.1 specification and is
-not implemented by either reference implementation.
+Drift supports heap-owned scalar values with a postfix `!` type suffix. A
+heap-owned variable owns its allocation and must be freed with `free()` or
+transferred with `move()` before its scope ends.
 
-> **Status:** **Unspecified** / **Planned**. The `!` syntax below is recorded as
-> design intent. It is not verified Drift, and the allocation, ownership,
-> lifetime, and deallocation rules are not defined.
+> **Status:** **Implemented** in the native compiler for scalar heap-owned
+> variables (`i32!`, `f32!`, etc.). Heap arrays, the interpreter, and the
+> combined `!?` nullable-heap form are not supported.
 
-## What `!` appears to mean
+## Declaration
 
-The notes describe `!` as a heap-allocation marker. A value written with `!`
-would be stored on the heap rather than in the current stack frame. The notes do
-not say that `!` is a pointer type.
+A heap-owned scalar is declared with `!` after the type name:
 
-### Documented forms
+```drift
+i32! p = 42;
+f32! rate = 1.5;
+char! letter = 'a';
+```
 
-| Declaration | Design-note interpretation | Open questions |
-| --- | --- | --- |
-| `i32! value = 10;` | A 32-bit integer stored on the heap. | Is `value` an owning handle, a pointer, or the value itself? |
-| `char! letter = 'a';` | A character stored on the heap. | Does a one-character heap allocation have a distinct representation? |
-| `str! name = "bob";` | A string stored on the heap. | Is the string data heap-allocated, the string handle, or both? |
-| `i32!? anotherValue = null;` | A nullable heap-allocated 32-bit integer. | How do `!` and `?` combine? Is the null check on the handle or the value? |
-| `i32![20] arrayName;` | A fixed-size array of 20 `i32` values on the heap. | Is this the correct placement of `!`? |
-| `i32 numbers[!] = {5, 10, 20};` | A dynamically sized array of `i32` values on the heap. | Why is `!` after the name here but before the bracket in `i32![20]`? |
+The `!` suffix means the value is stored on the heap and the variable is an
+owning handle to that allocation. The compiler represents a heap-owned value as
+a pointer internally.
 
-The last two rows use conflicting placements. The documentation does not
-silently choose one. The grammar needs a normative decision.
+A declaration must include an initializer. There is currently no way to declare
+a heap-owned variable without initializing it.
 
-## `!` is not the boolean negation operator here
+## `!` is not boolean negation
 
-Drift uses `!` as a prefix boolean negation operator:
+Drift also uses `!` as a prefix boolean negation operator:
 
 ```drift
 bool ready = false;
@@ -41,8 +38,56 @@ if (!ready)
 }
 ```
 
-In `i32! value`, the `!` is a type suffix. These are different syntactic
-positions. Do not read `i32!` as "not an i32".
+In `i32! p`, the `!` is a type suffix attached to the type name. These are
+different syntactic positions and do not conflict.
+
+## Reading and writing heap-owned values
+
+A heap-owned variable can be read and assigned like an ordinary variable:
+
+```drift
+i32! p = 42;
+println("%i", p);   /* prints 42 */
+p = 100;
+println("%i", p);   /* prints 100 */
+```
+
+Reading a heap-owned variable yields the value it points to. Assignment stores
+a new value into the existing allocation; it does not allocate a new heap block.
+
+## Ownership analysis
+
+The compiler performs a compile-time ownership and lifetime analysis on
+heap-owned variables. A heap-owned variable starts in the **owned** state and
+must transition to **freed** or **moved** before its scope ends.
+
+The analysis rejects:
+
+- **Leak**: a heap-owned variable goes out of scope without being freed or
+  moved.
+- **Use-after-free**: a variable is read after `free()`.
+- **Double free**: `free()` is called on the same variable twice.
+- **Use-after-move**: a variable is read after `move()`.
+- **Dangling local address return**: returning the address of a local variable.
+
+## `free()` and `move()`
+
+Two builtins manage heap-owned values:
+
+| Builtin | Meaning |
+| --- | --- |
+| `free(x)` | Deallocates the heap block owned by `x`. After this, `x` is in the freed state and cannot be used. |
+| `move(x)` | Transfers ownership of `x`'s heap block to a new variable. After this, `x` is in the moved state and cannot be used. |
+
+```drift
+i32! p = 42;
+i32! q = move(p);   /* ownership transfers to q; p is now moved */
+free(q);            /* q frees the heap block */
+```
+
+`move()` is typically used when returning a heap-owned value from a function or
+passing ownership to another variable. `free()` is used when the heap block is
+no longer needed.
 
 ## `!` is not nullable
 
@@ -52,79 +97,27 @@ Nullability is proposed with `?`:
 i32? value = null;
 ```
 
-`i32!` and `i32?` are separate design notes. The combined `i32!?` suggests a
-nullable heap value, but the interaction is not specified. Do not treat `!` as a
-nullability marker or `?` as a heap marker.
+`i32!` and `i32?` are separate features. The combined `i32!?` is not supported.
+Do not treat `!` as a nullability marker or `?` as a heap marker.
 
-## `!` is not a confirmed pointer
+## `!` is a pointer internally
 
-The notes describe the `!` value as heap-allocated. They do not define it as a
-pointer, reference, handle, or owning smart pointer. There is no documented
-address-of or dereference syntax. See [pointers](pointers.md).
+The compiler represents a heap-owned value as a pointer (`pointer_depth = 1`).
+The `!` suffix is therefore related to pointers, but it is not the same as an
+explicit `*` pointer type. See [pointers](pointers.md) for explicit pointer
+syntax.
 
-## Allocation
+## What is not supported
 
-The notes show initializers such as `= 10` and `= {5, 10, 20}`, but they do not
-define an allocation operator or a way to allocate without initializing:
+The following heap-related features are **not** implemented:
 
-- There is no documented `new`, `alloc`, `malloc`, or `heap` keyword.
-- There is no documented size-expression syntax.
-- There is no documented failure mode for a failed allocation.
-- It is not stated whether `i32! value;` without an initializer is allowed.
-- It is not stated whether the allocated value is zero-initialized.
-
-## Deallocation and ownership
-
-The notes do not define deallocation. Specifically, they do not establish:
-
-- Whether heap values are freed automatically.
-- Whether there is a manual `free` or `delete` operation.
-- Whether `!` implies ownership.
-- Whether copying a `!` value duplicates the allocation or aliases it.
-- Whether heap values can be returned from functions.
-- Whether heap values can outlive their declaring scope.
-- Whether there is a garbage collector, reference counting, arena, or destructor
-  mechanism.
-- What happens after a heap value is freed.
-
-Do not assume C `malloc`/`free` or C++ ownership semantics. The feature is
-incomplete without these decisions.
-
-## Heap arrays
-
-The notes give two array forms:
-
-```text
-i32![20] arrayName;          // fixed-size array on the heap
-i32 numbers[!] = {5, 10, 20}; // dynamic array on the heap
-```
-
-The first is described in the heap note; the second is described in the dynamic
-array note. They may represent different concepts:
-
-- A fixed-size array explicitly placed on the heap.
-- A dynamically sized array, whose size may change at runtime.
-
-The relationship between the forms is **Unspecified**. See
-[fixed arrays](../DataStructures/fixed-arrays.md) and
-[dynamic arrays](../DataStructures/dynamic-arrays.md).
-
-## What would need to be specified
-
-A complete heap design would define:
-
-1. The exact grammar of `!` for scalars, arrays, parameters, and return types.
-2. Whether a `!` value is a pointer, handle, or inline heap value.
-3. Allocation and initialization rules.
-4. Ownership and aliasing rules.
-5. Deallocation, or the garbage-collection strategy.
-6. Lifetime of heap values relative to scopes and function calls.
-7. Failure behaviour for allocation.
-8. Interaction with nullable types, structs, arrays, and functions.
-9. Whether `!` can appear in function parameter and return types.
-10. Whether heap values can be compared, copied, or passed across functions.
-
-Until then, treat the syntax as a design record, not as usable Drift.
+- Heap arrays (`i32![20]`, `i32 numbers[!]`).
+- Heap-owned structs or arrays.
+- Heap values in function parameters or return types.
+- Returning a heap-owned value from a function without `move()`.
+- Garbage collection, reference counting, or automatic deallocation.
+- Using heap-owned values in the interpreter.
+- Allocation failure handling.
 
 ## Related pages
 
@@ -133,3 +126,4 @@ Until then, treat the syntax as a design record, not as usable Drift.
 - [Nullable types](../Types/nullable.md)
 - [Fixed-size arrays](../DataStructures/fixed-arrays.md)
 - [Dynamic arrays](../DataStructures/dynamic-arrays.md)
+- [Implementation status](../Compiler/implementation-status.md)

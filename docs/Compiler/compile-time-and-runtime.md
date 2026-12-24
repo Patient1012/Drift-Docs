@@ -17,8 +17,8 @@ Before execution, an implementation typically performs:
 2. **Parsing** — tokens become an abstract syntax tree.
 3. **Semantic analysis** — names, scopes, types, calls, constness, and supported
    constructs are checked.
-4. **Code generation** — the native compiler emits LLVM IR and links a native
-   executable.
+4. **Code generation** — the native compiler emits x86-64 or ARM64 assembly and
+   links a native executable with the assembler and a C compiler driver.
 
 The interpreter performs lexing, parsing, and a limited semantic pass before it
 starts executing statements. Its full semantic checking is less strict than the
@@ -33,6 +33,12 @@ At runtime the program:
 - Reads and writes variables.
 - Performs I/O such as `println`.
 - Reports runtime errors such as division by zero in the interpreter.
+
+In the native compiler, runtime support is opt-in: programs that do not call
+standard-library functions link without any Drift runtime objects. Calling
+`io.print` or `io.println` from `import("std.io")` compiles and links the C
+`io` runtime component for the selected target OS. See
+[native compiler runtime](runtime.md).
 
 ## What happens to `5 + 3`?
 
@@ -100,14 +106,14 @@ The reference implementations intentionally differ in some areas:
 
 | Behaviour | Interpreter | Native compiler |
 | --- | --- | --- |
-| Integer overflow | Checked conversion can report out-of-range values | LLVM wrap behaviour; no runtime overflow check |
+| Integer overflow | Checked conversion can report out-of-range values | Wraps in emitted machine code; no runtime overflow check |
 | Integer division by zero | Runtime error | Undefined behaviour |
 | Floating-point division by zero | Runtime error | IEEE infinity or NaN |
 | `NaN != NaN` | True | True (unordered-not-equal lowering) |
-| Out-of-range narrowing | Checked conversion | Follows emitted LLVM operations |
+| Out-of-range narrowing | Checked conversion | Follows emitted assembly operations |
 | Array bounds | Not reachable from source | Arrays unsupported |
 | Top-level statements | Supported | Rejected |
-| Strings and `println` | Supported | Unsupported |
+| Strings and output | `println` with format specifiers | String literals and `io.print(str)` / `io.println(str)` via `import("std.io")` on Linux x86-64; no format specifiers |
 
 These are **implementation behaviours**, not established language semantics. The
 "conversion" rows above describe the interpreter's numeric coercion on
@@ -131,6 +137,7 @@ Do not design programs that assume any of these.
 ## Related pages
 
 - [Reference compiler architecture](architecture.md)
+- [Native compiler runtime](runtime.md)
 - [Constants](../LanguageReference/constants.md)
 - [Operators](../LanguageReference/operators.md)
 - [Implementation status](implementation-status.md)

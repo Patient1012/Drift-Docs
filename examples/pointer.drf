@@ -1,0 +1,16 @@
+// Pointer declaration, address-of (`&`), and dereference (`*`).
+//
+// This example runs in the native compiler. Pointers point to existing
+// storage. The address of a local variable must not outlive the function;
+// the compiler rejects dangling local address returns.
+
+i32 main()
+{
+    i32 x = 42;
+    i32* ptr = &x;
+
+    i32 y = *ptr;   /* read through the pointer: y == 42 */
+    *ptr = 100;     /* write through the pointer: x is now 100 */
+
+    return y + x;   /* 42 + 100 == 142 */
+}

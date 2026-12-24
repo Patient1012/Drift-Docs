@@ -1,0 +1,12 @@
+// Terminal output through the native compiler's std.io module.
+//
+// This example runs in the native compiler on Linux x86-64. It needs no
+// explicit output path; `io.println` writes a line and `io.print` writes
+// without a trailing newline.
+
+import("std.io");
+
+void main() {
+    io.println("Hello, Drift!");
+    io.print("Enter something: ");
+}

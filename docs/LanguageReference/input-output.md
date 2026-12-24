@@ -4,10 +4,12 @@ Drift's specification defines `println`, `print`, `readln`, and `read`. The
 reference interpreter implements `println` and format specifiers. The other
 operations are not yet implemented.
 
-> **Status:** `println` and its format specifiers are **Implemented** in the
-> interpreter. `print`, `readln`, and `read` are **Planned**. The native
-> compiler does not support I/O. See
-> [implementation status](../Compiler/implementation-status.md).
+> **Status:** Interpreter `println` and its format specifiers are
+> **Implemented**; interpreter `print`, `readln`, and `read` are **Planned**.
+> The native compiler implements `io.print(str)` and `io.println(str)` via
+> `import("std.io")` on Linux x86-64, without format specifiers. See
+> [implementation status](../Compiler/implementation-status.md) and
+> [native compiler runtime](../Compiler/runtime.md).
 
 ## `println`
 
@@ -79,11 +81,39 @@ str word = read();
 > **Status:** **Planned**. `read` is not reserved by the current lexer and is
 > not implemented.
 
-## Native compiler
+## Native compiler: `std.io`
 
-The native compiler does not currently support `println`, `print`, `readln`, or
-`read`. A native program communicates through its exit code and through any
-future standard-library interface. The entry-point return value is documented in
+The native compiler does not implement the interpreter's builtin `println`,
+`print`, `readln`, or `read` calls. Instead, it supports an `io` module imported
+with `import("std.io");`, which exports exactly two functions:
+
+| Function | Behaviour |
+| --- | --- |
+| `io.println(str text)` | Writes `text` followed by a newline to stdout. |
+| `io.print(str text)` | Writes `text` to stdout without a trailing newline. |
+
+```drift
+import("std.io");
+
+void main() {
+    io.println("Hello, world!");
+    io.print("Enter something: ");
+}
+```
+
+Both functions take exactly one `str` and do **not** accept format specifiers
+or variadic arguments. String arguments are borrowed, NUL-terminated literals;
+the runtime does not allocate, modify, or free them. A failed stdout write
+terminates the process with a diagnostic on stderr and a non-zero exit status.
+
+> **Status:** **Implemented** for Linux x86-64 and verified end to end. macOS
+> and Windows runtime linking is not implemented, so `import("std.io")` on
+> those targets reports an unsupported-OS diagnostic. The `std.io` import
+> syntax is a native-compiler feature and is not yet part of Spec v0.1. See
+> [native compiler runtime](../Compiler/runtime.md).
+
+Programs that do not call `std.io` link without any Drift runtime objects and
+can still communicate through their exit code; see
 [program structure](../LanguageReference/program-structure.md).
 
 ## Related pages

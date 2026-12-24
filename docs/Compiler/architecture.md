@@ -75,46 +75,50 @@ top-level statements that the native compiler does not.
 AST
  |
  v
-Semantic analysis (compiler-specific)
+Import resolution and .drf interface loading
  |
  v
-Semantic model
+Semantic analysis (ownership/lifetime, compiler-specific)
  |
  v
-LLVM IR generation
+x86-64 or ARM64 assembly generation
  |
  v
-clang verification and object emission
+Assembler (program object)
  |
  v
-Native linking
+Runtime component selection, C compilation, and object cache
+ |
+ v
+Native linking (C compiler driver)
  |
  v
 Executable
 ```
 
-The native compiler:
+The native compiler (written in C11):
 
 - Reuses the shared frontend.
+- Resolves `import("std.io");` and loads function prototypes from `std/*.drf`
+  as the single source of truth for stdlib signatures.
 - Performs a compiler-specific semantic pass that resolves types, scopes,
-  variables, calls, constness, and supported statements.
-- Emits textual LLVM IR.
-- Uses clang to verify the module, produce an object file, and link the host
-  executable.
-- Supports a deliberately restricted subset: scalar types, declarations,
-  arithmetic, comparisons, `if`/`elif`/`else`, `while`, functions, recursion,
-  and a `main` entry point.
+  variables, calls, constness, and ownership/lifetime diagnostics.
+- Emits x86-64 or ARM64 assembly, selecting the instruction dialect by target
+  OS and architecture.
+- Assembles the program object and passes it, plus any needed runtime objects,
+  to a C compiler driver for linking.
+- Supports a deliberately restricted subset: scalar types, string literals,
+  declarations, arithmetic, comparisons, `if`/`elif`/`else`, `while`, `for`,
+  `defer`, functions, recursion, pointers, heap-owned scalars, structs, and a
+  `main` entry point.
 - Rejects unsupported features with diagnostics instead of compiling them
   incorrectly.
 
-> **Verification needed:** This description is based on the native compiler's
-> architecture documentation. The compiler source was not present in the local
-> checkout used for this documentation review, so its implementation status
-> should be confirmed against the source and test suite.
-
-The native compiler does not support `println`, strings, arrays, `switch`,
-`for`, global variables, top-level statements, logical `&&`/`||`, the planned
-`as` casts, or a standard library.
+The interpreter remains the broader implementation for `println` with format
+specifiers, top-level statements, string concatenation, and arrays. The native
+compiler provides terminal output through `std.io` instead of built-in
+`println`; see [native compiler runtime](runtime.md) for its opt-in C runtime
+and supported targets.
 
 ## Diagnostics
 
@@ -145,6 +149,7 @@ rather than inferring language support from the presence of a class or keyword.
 ## Related pages
 
 - [Compile time and runtime](compile-time-and-runtime.md)
+- [Native compiler runtime](runtime.md)
 - [Implementation status](implementation-status.md)
 - [Documentation status](../status.md)
 - [Program structure](../LanguageReference/program-structure.md)

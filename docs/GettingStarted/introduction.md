@@ -50,7 +50,7 @@ that difference.
 - [Data Structures](../DataStructures/fixed-arrays.md) covers arrays, structs,
   enums, hash maps, lists, and matrices.
 - [Memory](../Memory/memory-model.md) explains the stack and heap design,
-  including the unresolved `!` allocation syntax.
+  including heap-owned scalars (`!`) and explicit pointers (`*`).
 - [Compiler](../Compiler/architecture.md) describes the reference pipeline and
   the difference between compile-time and runtime behaviour.
 
@@ -69,9 +69,11 @@ disagreement is marked **Verification needed**.
 
 Several areas are recorded in this documentation but are *not* part of the
 version 0.1 specification or either implementation. They include nullable types
-(`?`), heap types (`!`), dynamic arrays (`[!]`), unions, enums, hash maps,
-lists, matrices, and pointers. These pages are deliberately explicit about
-what is designed, what is implemented, and what remains open.
+(`?`), dynamic arrays (`[!]`), unions, enums, hash maps, lists, and matrices.
+Heap-owned scalars (`!`) and explicit pointers (`*`) are implemented in the
+native compiler but are not part of the version 0.1 specification. These pages
+are deliberately explicit about what is designed, what is implemented, and what
+remains open.
 
 ## Where to go next
 

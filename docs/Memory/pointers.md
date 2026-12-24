@@ -1,49 +1,85 @@
 # Pointers
 
-Drift does not currently define pointer types or pointer operators.
+Drift supports explicit pointer types with the `*` type suffix, address-of
+with `&`, and dereference with `*`. Pointers are implemented in the native
+compiler.
 
-> **Status:** **Unspecified**. There is no pointer syntax in the specification,
-> no pointer token in the lexer, and no pointer support in either reference
-> implementation.
+> **Status:** **Implemented** in the native compiler for pointer declarations,
+> address-of (`&`), dereference (`*`), and dereference assignment (`*ptr = val`).
+> Pointer arithmetic, null pointers, pointer comparison, and function pointers
+> are not supported.
 
-## What is missing
+## Pointer type declaration
 
-The following C concepts have no established Drift equivalent:
+A pointer type is written with `*` after the base type:
 
-- A pointer type declaration.
-- The address-of operator (`&`).
-- Dereferencing (`*`).
-- Null pointers.
-- Pointer arithmetic.
-- Pointer comparison.
+```drift
+i32* ptr;
+f32* rate_ptr;
+```
+
+The `*` indicates pointer depth 1. Multiple `*` are not supported (no
+pointer-to-pointer).
+
+## Address-of operator
+
+The `&` operator takes the address of a variable:
+
+```drift
+i32 x = 42;
+i32* ptr = &x;
+```
+
+The address-of operand must be a named variable. You cannot take the address of
+a literal, a temporary expression, or a struct field. The address of a local
+variable must not be returned from the function (the compiler's ownership
+analysis rejects dangling local address returns).
+
+## Dereference operator
+
+The `*` operator dereferences a pointer to read or write the value it points
+to:
+
+```drift
+i32 x = 42;
+i32* ptr = &x;
+
+i32 y = *ptr;   /* read: y == 42 */
+*ptr = 100;     /* write: x is now 100 */
+```
+
+Dereferencing an uninitialized or invalid pointer is undefined behaviour.
+
+## Dereference assignment
+
+Writing through a pointer uses `*` on the left side of an assignment:
+
+```drift
+*ptr = 200;
+```
+
+## Heap-owned values (`!`) are pointers internally
+
+The heap-owned suffix `!` (see [heap](heap.md)) is represented internally as a
+pointer with `pointer_depth = 1`. A heap-owned variable owns its allocation and
+must be freed with `free()` or transferred with `move()`.
+
+```drift
+i32! p = 42;    /* heap-owned scalar, internally a pointer */
+free(p);        /* deallocates the heap block */
+```
+
+## What is not supported
+
+The following pointer features are **not** implemented:
+
+- Pointer arithmetic (`ptr + 1`, `ptr - ptr2`).
+- Null pointers or pointer comparison with `NULL`.
+- Pointer-to-pointer (`i32**`).
 - Function pointers.
-- References or borrows.
-
-Do not write C-style pointer declarations and assume they are Drift:
-
-```c
-/* C syntax, not established Drift. */
-i32 *pointer;
-pointer = &value;
-i32 copied = *pointer;
-```
-
-The `*` and `&` operators are not defined for pointers in Drift. `*` is
-multiplication when used as a binary operator; `&` is not a documented operator
-at all.
-
-## Relationship to `!`
-
-The heap design notes use `!` for heap-allocated values:
-
-```text
-i32! value = 10;
-```
-
-It is tempting to read this as a pointer, but the notes do not say that. `!` is
-described as a heap-allocation marker. Whether the resulting value is a pointer,
-a handle, an owning reference, or an inline heap value is **Unspecified**. See
-[heap](heap.md).
+- Taking the address of a struct field or expression.
+- Returning a pointer to a local variable (rejected by ownership analysis).
+- Using pointers in the interpreter.
 
 ## Relationship to `?`
 
@@ -55,27 +91,6 @@ i32? value = null;
 
 A nullable value is not automatically a pointer. The representation of nullable
 values is **Unspecified**. See [nullable types](../Types/nullable.md).
-
-## Open design questions
-
-- Does Drift intend to have pointers at all?
-- If `!` is a pointer, how are addresses taken and dereferenced?
-- Are pointers nullable by default?
-- Is there pointer arithmetic?
-- Are pointers typed and checked?
-- How does pointer lifetime relate to stack frames and heap allocations?
-- Is there an ownership or borrow-checking model?
-- Can pointers be returned from functions?
-- Can pointers point to stack values, or only heap values?
-- How do pointers interact with arrays, structs, and strings?
-
-None of these is answered by the current documentation.
-
-## Guidance
-
-Use scalar values and value returns until a pointer design is specified. If you
-need to refer to a heap value, treat the heap feature as unavailable rather than
-substituting C pointer syntax.
 
 ## Related pages
 

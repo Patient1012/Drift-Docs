@@ -4,7 +4,9 @@ Drift's specification defines two string types: `str` (UTF-8) and `str16`
 (UTF-16).
 
 > **Status:** `str` is **Implemented** in the reference interpreter and
-> unavailable in the native compiler. `str16` is **Planned**. String
+> **Implemented** in the native compiler for string literals and borrowed
+> function parameters (Linux x86-64 runtime). Native `str` values have no
+> length, indexing, or concatenation. `str16` is **Planned**. String
 > interpolation is **Unspecified**. See
 > [implementation status](../Compiler/implementation-status.md).
 
@@ -12,13 +14,13 @@ Drift's specification defines two string types: `str` (UTF-8) and `str16`
 
 | Type | Encoding | Status |
 | --- | --- | --- |
-| `str` | UTF-8 | Implemented in interpreter; not supported by native compiler |
+| `str` | UTF-8 | Implemented in interpreter; literals and borrowed parameters implemented in native compiler |
 | `str16` | UTF-16 | Planned; not recognised by the current lexer |
 
 The specification describes `str` as a UTF-8 string and `str16` as a UTF-16
 string. The reference lexer currently recognises `str` but not `str16`. The
-native compiler parses `str` as a type but rejects string values and string
-literals until support is implemented.
+native compiler emits string literals as static, NUL-terminated byte sequences
+and passes them to runtime functions as borrowed `str` parameters.
 
 ## String literals
 
@@ -77,10 +79,23 @@ println("%s", combined);
 
 ## Strings in the native compiler
 
-The native compiler maps `str` to an LLVM pointer type but rejects string values
-and literals during semantic analysis. Native programs currently use scalar
-values and exit codes. See
-[program structure](../LanguageReference/program-structure.md).
+The native compiler supports string literals as arguments to `str` parameters,
+such as `io.print` and `io.println` from `import("std.io");`:
+
+```drift
+import("std.io");
+
+void main() {
+    io.println("Spaces, punctuation! 100% %s \"hi\"");
+}
+```
+
+A native `str` is a static, NUL-terminated byte sequence in read-only data.
+There is no explicit length, and the runtime borrows the pointer without
+allocating, mutating, or freeing it. String variables, concatenation,
+indexing, and comparisons are not implemented in the native compiler.
+See [input and output](../LanguageReference/input-output.md) and
+[native compiler runtime](../Compiler/runtime.md).
 
 ## String interpolation
 

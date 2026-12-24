@@ -1,0 +1,24 @@
+// Struct declaration, field access, and field assignment.
+//
+// This example runs in the native compiler. Structs are stack-allocated and
+// fields are read and written with dot notation. The native compiler does not
+// support the interpreter's builtin println or string values, so this example
+// uses only scalar fields and a scalar return value.
+
+struct Player {
+    ui16 age;
+    i32 health;
+};
+
+i32 main()
+{
+    struct Player alice;
+    struct Player bob;
+
+    alice.age = 30;
+    alice.health = 100;
+    bob.age = 25;
+    bob.health = 80;
+
+    return alice.health + bob.health;
+}

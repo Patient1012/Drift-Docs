@@ -6,11 +6,11 @@ intended behaviour.
 
 > **Evidence:** Interpreter statuses were checked against its source and by
 > running the examples in this repository. Native-compiler statuses are based on
-> its documented supported subset and verified example table; the local checkout
-> used for this review did not contain the native compiler's source, so those
-> rows remain subject to source-level verification. Not every row has been
-> executed end to end. Rows whose behaviour is not confirmed against the
-> specification are marked **Verification needed** in the notes.
+> its source, end-to-end test suite, and verified examples in the companion
+> compiler repository. Not every row has been executed end to end on every
+> target; the native C runtime is currently implemented for Linux x86-64 only.
+> Rows whose behaviour is not confirmed against the specification are marked
+> **Verification needed** in the notes.
 
 ## Columns
 
@@ -38,7 +38,7 @@ Status labels:
 | Brace-delimited blocks | Spec v0.1 | Implemented | Implemented | |
 | Decimal integer literals | Spec v0.1 | Implemented | Implemented | No hex, octal, binary, exponents, or separators. |
 | Simple decimal float literals | Spec v0.1 | Implemented | Implemented | `123`, `1.5`; no exponent form. |
-| String literals and escapes | Spec v0.1 | Implemented | Planned | Native compiler rejects string values and literals. |
+| String literals and escapes | Spec v0.1 | Implemented | Implemented | Native compiler emits static NUL-terminated literals for `str` arguments to `std.io` calls; no string variables or explicit lengths yet. |
 | Character literals and escapes | Spec v0.1 | Implemented | Implemented | Unicode representation needs verification. |
 | Boolean literals `true`/`false` | Spec v0.1 | Implemented | Implemented | |
 | `null` literal | Design note | Unspecified | Unspecified | Not recognised by the lexer; nullable design is incomplete. |
@@ -50,18 +50,20 @@ Status labels:
 
 | Feature | Design source | Interpreter | Native compiler | Notes |
 | --- | --- | --- | --- | --- |
-| `i8`, `i16`, `i32`, `i64` | Spec v0.1 | Implemented | Implemented | Overflow semantics Unspecified. |
-| `ui8`, `ui16`, `ui32`, `ui64` | Spec v0.1 | Implemented | Implemented | Unsigned spelling is `ui`, not `u`. |
+| `i8`, `i16`, `i32` | Spec v0.1 | Implemented | Implemented | Overflow semantics Unspecified. |
+| `i64` | Spec v0.1 | Implemented | Lexed, parser rejects | Lexed but the parser reports "type 'i64' is not supported yet". |
+| `ui8`, `ui16`, `ui32` | Spec v0.1 | Implemented | Implemented | Unsigned spelling is `ui`, not `u`. |
+| `ui64` | Spec v0.1 | Not in lexer | Not in lexer | Not recognised by the current lexer. |
 | `f16`, `f32`, `f64` | Spec v0.1 | Implemented | Implemented | Native `f16` may be emulated by the target. |
 | `uf16`, `uf32`, `uf64` | Spec v0.1 (names only) | Unspecified | Unspecified | Names are accepted, but "unsigned float" semantics are not defined. |
 | `bool` | Spec v0.1 | Implemented | Implemented | Conditions must be boolean. |
 | `char` | Spec v0.1 | Implemented | Implemented | Encoding and Unicode model need verification. |
-| `str` | Spec v0.1 | Implemented | Planned | Native compiler maps the type but rejects values. |
+| `str` | Spec v0.1 | Implemented | Implemented | Native compiler supports string literals and borrowed `str` parameters for `std.io`; no indexing, length, concatenation, or string variables. |
 | `str16` | Spec v0.1 | Planned | Planned | Not recognised by the current lexer. |
 | `void` | Spec v0.1 | Implemented | Implemented | Return type only. |
 | Nullable types (`?`) | Design note | Unspecified | Unspecified | Not in Spec v0.1; not implemented. |
-| Heap types (`!`) | Design note | Unspecified | Unspecified | Not in Spec v0.1; not implemented. |
-| Pointer types | Not documented | Unspecified | Unspecified | No pointer syntax or operators. |
+| Pointer types (`*`) | Design note + implementation | Unspecified | Implemented | Pointer declarations, address-of (`&`), dereference (`*`), and dereference assignment are implemented in the native compiler. Pointer arithmetic, null pointers, and pointer-to-pointer are not supported. |
+| Heap types (`!`) | Design note | Unspecified | Implemented | Heap-owned scalars (`i32!`, etc.), `free()`, `move()`, and compile-time ownership analysis are implemented in the native compiler. Heap arrays are not supported. |
 
 ## Declarations, functions, and entry point
 
@@ -95,7 +97,7 @@ Status labels:
 | Operator precedence | Not formally specified | Implemented | Implemented | The documented table reflects the shared parser. |
 | Logical AND/OR operators | Not documented | Unspecified | Unspecified | Not parsed; use nested `if`. |
 | Bitwise operators | Not documented | Unspecified | Unspecified | Not recognised. |
-| Compound assignment (`+=` etc.) | Not documented | Unspecified | Unspecified | Not recognised. |
+| Compound assignment (`+=`, `-=`, `*=`, `/=`) | Not documented | Unspecified | Implemented | Implemented in the native compiler with compile-time ownership checks; not part of Spec v0.1. |
 | Increment/decrement (`++`, `--`) | Not documented | Unspecified | Unspecified | Not recognised; the draft `for` sketch uses `i++`. |
 | String concatenation with `+` | Not documented | Experimental | Planned | Interpreter supports it; specification does not. |
 | Explicit `as` casts (`expression as Type`) | Spec v0.1 (future) + design note | Planned | Planned | Rust-style postfix spelling is planned; conversion rules remain Unspecified. Neither frontend lexes or parses `as`. |
@@ -109,8 +111,9 @@ Status labels:
 | `elif` | Spec v0.1 | Implemented | Implemented | Drift uses `elif`, not `else if`. |
 | `else` | Spec v0.1 | Implemented | Implemented | |
 | `while` | Spec v0.1 | Implemented | Implemented | Condition must be `bool`. |
+| `defer` | Implementation | Unspecified | Implemented | `defer { block }` runs on scope exit in LIFO order. |
 | `switch` | Design note + Spec sketch | Planned | Planned | Conflict between `->` arms and C-style `case`; unparsed. |
-| `for` | Spec v0.1 (draft) | Planned | Planned | Reserved but unparsed; draft sketch is not valid current Drift. |
+| `for` | Spec v0.1 (draft) | Planned | Lexed, partially parsed | Reserved keyword; the `for (init; cond; update)` form is parsed in the native compiler but feature status should be verified against tests. |
 | `do` | Not documented | Planned | Planned | Reserved but unparsed. |
 | `break` | Not documented | Planned | Planned | Reserved but unparsed. |
 | `continue` | Not documented | Unspecified | Unspecified | Not reserved. |
@@ -122,7 +125,7 @@ Status labels:
 | Fixed-size arrays | Spec v0.1 | Planned | Planned | Interpreter AST/runtime nodes exist but are unreachable from source; native rejects arrays. |
 | Array indexing and assignment | Spec v0.1 | Planned | Planned | Syntax is not verified; interpreter's parser path is unreachable. |
 | Dynamic arrays (`[!]`) | Design note | Unspecified | Unspecified | Not in Spec v0.1; not implemented. |
-| Structs | Spec v0.1 | Planned | Planned | No `struct` token or implementation. |
+| Structs | Spec v0.1 | Planned | Implemented | Top-level struct declarations, struct variable declarations, field read/write via dot notation, and stack allocation with sequential field layout are implemented in the native compiler. Structs cannot be used as parameters, return types, or in the interpreter. |
 | Unions | Not documented | Unspecified | Unspecified | No syntax or semantics. |
 | Enums | Spec v0.1 (future) | Planned | Planned | No `enum` token or implementation. |
 | Hash maps (`hash<...>`) | Spec v0.1 | Planned | Planned | The canonical name is `hash`, not `map`. |
@@ -136,10 +139,12 @@ Status labels:
 | Feature | Design source | Interpreter | Native compiler | Notes |
 | --- | --- | --- | --- | --- |
 | Block and function scope | Spec v0.1 | Implemented | Implemented | Interpreter uses environment chains; native uses stack frames and scopes. |
-| Heap allocation with `!` | Design note | Unspecified | Unspecified | Not implemented; ownership and lifetime undefined. |
-| Deallocation and ownership | Not documented | Unspecified | Unspecified | No manual or automatic mechanism defined. |
+| Heap allocation with `!` | Design note | Unspecified | Implemented | Heap-owned scalars implemented; ownership and lifetime enforced by compile-time analysis. |
+| Deallocation and ownership | Design note | Unspecified | Implemented | `free()` and `move()` builtins implement manual deallocation and ownership transfer. |
 | Value returns | Spec v0.1 | Implemented | Implemented | Scalar values. |
 | Pointer or aggregate returns | Not documented | Unspecified | Unspecified | No established semantics. |
+| `free(x)` builtin | Design note | Unspecified | Implemented | Deallocates a heap-owned value. Implemented in the native compiler. |
+| `move(x)` builtin | Design note | Unspecified | Implemented | Transfers ownership of a heap-owned value. Implemented in the native compiler. |
 | Integer overflow behaviour | Not documented | Unspecified | Unspecified | Interpreter checks numeric coercion on assignment; native wraps; language rule missing. |
 | Division/remainder by zero | Not documented | Unspecified | Unspecified | Interpreter errors; native integer behaviour is undefined and float behaviour is IEEE. |
 
@@ -147,9 +152,10 @@ Status labels:
 
 | Feature | Design source | Interpreter | Native compiler | Notes |
 | --- | --- | --- | --- | --- |
-| `println` | Spec v0.1 | Implemented | Planned | Native compiler rejects I/O. |
-| Format specifiers | Spec v0.1 | Implemented | Planned | `%i`, `%d`, `%f`, `%s`, `%c`, `%b`, `%v`, `%%`. |
-| `print` | Spec v0.1 | Planned | Planned | Not implemented; not reserved. |
+| Builtin `println` | Spec v0.1 | Implemented | Planned | Interpreter statement keyword; native compiler uses `io.println(str)` instead. |
+| Format specifiers | Spec v0.1 | Implemented | Planned | `%i`, `%d`, `%f`, `%s`, `%c`, `%b`, `%v`, `%%`; interpreter only. |
+| Builtin `print` | Spec v0.1 | Planned | Planned | Bare `print` is not implemented or reserved. |
+| `io.print(str)`, `io.println(str)` | Implementation | Planned | Implemented | Native `std.io` extension via `import("std.io");`; Linux x86-64 runtime only, one `str` argument, no format specifiers. |
 | `readln` | Spec v0.1 | Planned | Planned | Reserved but unparsed. |
 | `read` | Spec v0.1 | Planned | Planned | Not reserved or implemented. |
 | String interpolation | Not documented | Unspecified | Unspecified | No syntax; use format specifiers. |
@@ -160,8 +166,8 @@ Status labels:
 
 | Feature | Design source | Interpreter | Native compiler | Notes |
 | --- | --- | --- | --- | --- |
-| Modules, packages, imports | Spec v0.1 (future) | Planned | Planned | No multi-file compilation. |
-| Standard library | Project roadmap | Planned | Planned | No standard library is available. |
+| Modules, packages, imports | Spec v0.1 (future) | Planned | Experimental | No multi-file compilation; native compiler parses `import("std.io");` to load `.drf` interface prototypes. |
+| Standard library | Project roadmap | Planned | Experimental | Native compiler provides `std.io` (`io.print`, `io.println`) on Linux x86-64; component-based C runtime linked only when called. |
 | Generics | Spec v0.1 (future) | Planned | Planned | The proposed `hash<...>` would need generic rules. |
 | Pattern matching | Spec v0.1 (future) | Planned | Planned | |
 | Interfaces and classes | Spec v0.1 (future) | Planned | Planned | |
@@ -175,7 +181,8 @@ Status labels:
 A row can contain different statuses because the implementations cover
 different subsets. For example:
 
-- `str` is implemented in the interpreter but not in the native compiler.
+- `str` supports full values and concatenation in the interpreter, but only
+  string literals and borrowed parameters in the native compiler.
 - Top-level statements are implemented in the interpreter and rejected by the
   native compiler.
 - Fixed arrays are planned in both, but the interpreter has unreachable
@@ -199,4 +206,5 @@ Before changing a status to **Implemented**, confirm that:
 - [Documentation status guide](../status.md)
 - [Reference compiler architecture](architecture.md)
 - [Compile time and runtime](compile-time-and-runtime.md)
+- [Native compiler runtime](runtime.md)
 - [Program structure](../LanguageReference/program-structure.md)

@@ -97,12 +97,40 @@ void main()
 }
 ```
 
-## Multiple files and modules
+The native equivalent using the `std.io` extension:
 
-Modules, packages, imports, and multi-file compilation are **Planned** features
-in the specification. The current reference implementations do not provide
-them. There is no established import syntax, no namespacing rule, and no
-standard library.
+```drift
+import("std.io");
+
+void main() {
+    io.println("Hello, Drift!");
+}
+```
+
+## Imports, modules, and the native standard library
+
+Modules, packages, and multi-file compilation are **Planned** features in the
+specification; there is no established import syntax or namespacing rule in
+Spec v0.1.
+
+As an implementation-specific extension, the native compiler accepts
+`import("std.io");` statements at the top of a source file before function
+declarations. Imported interfaces are read from `.drf` prototype files in the
+compiler's `std/` directory (or `DRIFT_STDLIB_DIR`), and only the runtime
+components whose symbols are called are compiled and linked:
+
+```drift
+import("std.io");
+
+void main() {
+    io.println("Hello, world!");
+}
+```
+
+> **Status:** `import("std.io")` and the `io` component are **Implemented** in
+> the native compiler for Linux x86-64. See
+> [input and output](input-output.md) and
+> [native compiler runtime](../Compiler/runtime.md).
 
 ## Related pages
 

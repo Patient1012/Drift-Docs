@@ -42,12 +42,29 @@ current implementation differences.
 | --- | --- | --- |
 | `-` | Numeric negation | `-value` |
 | `!` | Boolean negation | `!ready` |
+| `&` | Address-of | `&x` |
+| `*` | Pointer dereference | `*ptr` |
 
 `!` is implemented for `bool` values. Do not confuse it with the `!` suffix used
-in the proposed heap syntax (`i32!`); the two uses are syntactically and
-semantically distinct.
+in the heap syntax (`i32!`); the two uses are syntactically and semantically
+distinct.
+
+`&` takes the address of a variable. `*` dereferences a pointer. Both are
+implemented in the native compiler. See [pointers](../Memory/pointers.md).
 
 Unary `+` is not established.
+
+## Pointer dereference assignment
+
+Writing through a pointer uses `*` on the left side of an assignment:
+
+```drift
+i32 x = 42;
+i32* ptr = &x;
+*ptr = 100;   /* x is now 100 */
+```
+
+This is implemented in the native compiler.
 
 ## Comparison operators
 
@@ -123,11 +140,17 @@ The following C-style operators are **not** part of the documented language:
 
 - Logical `&&` and `||`.
 - Bitwise `&`, `|`, `^`, `~`, `<<`, and `>>`.
-- Compound assignment operators.
+- Compound assignment operators (`+=`, `-=`, `*=`, `/=`) are not part of the
+  documented language, but the native compiler recognises them for scalar
+  variables, with compile-time ownership checks. Treat them as an
+  implementation-specific extension; see
+  [implementation status](../Compiler/implementation-status.md).
 - Increment and decrement (`++`, `--`).
 - The conditional operator (`?:`).
-- Pointer operators (`&` for address-of, `*` for dereference). See
-  [pointers](../Memory/pointers.md).
+- Pointer arithmetic (`ptr + 1`, `ptr - ptr2`).
+- Null pointers or pointer comparison.
+- Pointer-to-pointer (`i32**`).
+- Function pointers.
 - The planned explicit-conversion operator `as` (`expression as Type`). It is
   not in the precedence table above; see
   [type conversions](type-conversions.md).
